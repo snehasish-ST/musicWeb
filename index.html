@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="or" class="h-full select-none">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ପହିଲି ଗାଡ଼ି - Pahili Gadi | Retro Bus Nostalgia Player</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts for Odia and Nostalgic Aesthetics -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;600;700;900&family=Rozha+One&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        odia: ['"Noto Sans Oriya"', 'sans-serif'],
+                        title: ['"Rozha One"', '"Noto Sans Oriya"', 'serif'],
+                        pixel: ['"VT323"', 'monospace'],
+                        mono: ['"Space Mono"', 'monospace']
+                    },
+                    colors: {
+                        bus: {
+                            gold: '#f0ad4e',
+                            amber: '#e67e22',
+                            yellow: '#ffca28',
+                            glass: 'rgba(20, 16, 12, 0.72)',
+                            dark: '#0c0a08'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e67e22;
+            border-radius: 4px;
+        }
+
+        /* Ambient Rain Canvas Overlay */
+        #rain-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Dynamic Glass Panel Styling matching screenshot */
+        .glass-bar {
+            background: rgba(22, 18, 14, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .glass-card {
+            background: rgba(18, 14, 10, 0.82);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(240, 173, 78, 0.25);
+        }
+
+        /* Golden text glow */
+        .gold-glow {
+            text-shadow: 0 0 12px rgba(240, 173, 78, 0.6), 0 0 24px rgba(230, 126, 34, 0.4);
+        }
+
+        .title-glow {
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9), 0 0 20px rgba(240, 173, 78, 0.5);
+        }
+
+        /* Range Sliders */
+        input[type=range] {
+            accent-color: #f0ad4e;
+        }
+    </style>
+</head>
+
+<body class="h-full bg-neutral-950 text-amber-100 font-odia overflow-hidden relative select-none">
+
+    <!-- Fullscreen Dynamic Background Image (loads background.jpg with atmospheric fallback) -->
+    <div id="bg-layer" class="fixed inset-0 bg-cover bg-center transition-all duration-700 transform scale-105"
+         style="background-image: url('background.png');">
+    </div>
+
+    <!-- Dark Rainy Atmosphere Vignette -->
+    <div class="fixed inset-0 bg-radial from-transparent via-black/40 to-black/85 pointer-events-none z-1"></div>
+
+    <!-- Rain Animation Canvas Layer -->
+    <canvas id="rain-canvas"></canvas>
+
+    <!-- Main Container overlay -->
+    <div class="relative z-10 h-full flex flex-col justify-between p-3 sm:p-6 lg:p-8">
+
+        <!-- Top Navigation / Title Banner -->
+        <header class="w-full flex flex-col items-center text-center pt-2 sm:pt-4 relative">
+            
+            <!-- Top Floating Sign Badges (Left & Right) -->
+            <div class="w-full flex justify-between items-start max-w-6xl px-2 absolute top-0 left-1/2 -translate-x-1/2 pointer-events-none hidden sm:flex">
+                <div class="glass-card px-3 py-1.5 rounded-lg border border-amber-500/30 text-xs text-amber-200/90 font-bold shadow-lg">
+                    ଜାଗା ଅଛି ଆଗକୁ ଯାଆନ୍ତୁ
+                </div>
+                <div class="glass-card px-3 py-1.5 rounded-lg border border-amber-500/30 text-xs text-amber-200/90 font-bold shadow-lg">
+                    ଟିକେଟ୍ ନିଅନ୍ତୁ ଆଗକୁ ଯାଆନ୍ତୁ
+                </div>
+            </div>
+
+            <!-- Main Odia Title "ପହିଲି ଗାଡ଼ି" -->
+            <h1 class="font-title text-5xl sm:text-7xl lg:text-8xl font-black text-amber-300 tracking-wider title-glow my-0">
+                ପହିଲି ଗାଡ଼ି
+            </h1>
+
+            <!-- Subtitle Phrases -->
+            <p class="text-amber-200/90 text-sm sm:text-lg font-medium tracking-wide mt-1 drop-shadow-md">
+                ସେଇ ବସ୍... ସେଇ ବର୍ଷା... ସେଇ ଯାତ୍ରା...
+            </p>
+            <p class="text-amber-400/80 text-[10px] sm:text-xs tracking-widest font-mono uppercase mt-0.5">
+                ONE BUS. ONE JOURNEY. A THOUSAND MEMORIES.
+            </p>
+
+            <!-- Route Sign Box -->
+            <div class="mt-3 inline-flex items-center space-x-2 px-4 py-1 rounded-full bg-black/60 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-bold shadow-inner">
+                <span>← ଭୁବନେଶ୍ୱର – ରାଜନଗର →</span>
+            </div>
+        </header>
+
+        <!-- Middle Spacer (Cleared middle cards for an unobstructed view) -->
+        <main class="flex-1 w-full"></main>
+
+        <!-- Bottom Floating Controls Area -->
+        <footer class="w-full max-w-5xl mx-auto flex flex-col gap-3 pb-2 z-20">
+            
+            <!-- Glassmorphism Music Player Bar -->
+            <div class="glass-bar rounded-2xl p-3 sm:p-4 border border-amber-500/30 flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 shadow-2xl">
+                
+                <!-- Track Info (Thumbnail + Titles) -->
+                <div class="flex items-center space-x-3 w-full md:w-1/3">
+                    <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border border-amber-500/40 shrink-0 bg-neutral-900 shadow">
+                        <img id="track-thumb" src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=200&auto=format&fit=crop" 
+                             alt="Album Art" class="w-full h-full object-cover">
+                        <div id="playing-indicator" class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition">
+                            <i class="fa-solid fa-compact-disc text-amber-400 animate-spin text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="truncate">
+                        <h2 id="track-title" class="text-amber-300 font-bold text-sm sm:text-base truncate gold-glow">
+                            ବର୍ଷାରେ ସେଇ ଯାତ୍ରା
+                        </h2>
+                        <p id="track-artist" class="text-amber-200/70 text-xs truncate">
+                            2000s Odia Memories
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Center Controls & Seek Bar -->
+                <div class="flex flex-col items-center w-full md:w-1/2 space-y-1.5">
+                    
+                    <!-- Playback Buttons -->
+                    <div class="flex items-center justify-center space-x-4 text-amber-300">
+                        <button id="shuffle-btn" title="Shuffle" class="hover:text-amber-100 transition text-xs sm:text-sm">
+                            <i class="fa-solid fa-shuffle"></i>
+                        </button>
+                        
+                        <button id="prev-btn" title="Previous" class="hover:text-amber-100 transition text-sm sm:text-base active:scale-95">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+
+                        <button id="play-btn" title="Play/Pause" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 flex items-center justify-center transition active:scale-95 shadow-md">
+                            <i id="play-icon" class="fa-solid fa-play ml-0.5 text-base sm:text-lg"></i>
+                        </button>
+
+                        <button id="next-btn" title="Next" class="hover:text-amber-100 transition text-sm sm:text-base active:scale-95">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+
+                        <button id="repeat-btn" title="Repeat" class="hover:text-amber-100 transition text-xs sm:text-sm">
+                            <i class="fa-solid fa-repeat"></i>
+                        </button>
+                    </div>
+
+                    <!-- Seek Slider + Time -->
+                    <div class="w-full flex items-center space-x-2 text-[11px] font-mono text-amber-300/80">
+                        <span id="current-time">00:00</span>
+                        <input type="range" id="seek-slider" min="0" max="100" value="0" 
+                               class="w-full h-1 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                        <span id="duration-time">04:36</span>
+                    </div>
+                </div>
+
+                <!-- Right Volume & Playlist drawer trigger -->
+                <div class="flex items-center justify-end space-x-3 w-full md:w-1/3 text-amber-300">
+                    <button id="mute-btn" class="hover:text-amber-100 transition">
+                        <i id="volume-icon" class="fa-solid fa-volume-high text-sm"></i>
+                    </button>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.8" 
+                           class="w-20 sm:w-24 h-1 bg-neutral-800 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                    
+                    <button id="playlist-toggle-btn" title="Playlist" class="p-2 hover:text-amber-100 transition relative">
+                        <i class="fa-solid fa-list-ul text-base"></i>
+                        <span id="playlist-badge" class="absolute top-0 right-0 w-4 h-4 bg-amber-500 text-black font-mono text-[9px] font-bold rounded-full flex items-center justify-center">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom Interactive Key Shortcuts (Horn, Ticket, Rain) -->
+            <div class="flex items-center justify-center flex-wrap gap-2 sm:gap-4 text-xs font-semibold">
+                <button id="horn-btn" class="px-3.5 py-1.5 rounded-lg glass-card hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 transition flex items-center space-x-2 active:scale-95 shadow">
+                    <span class="px-1.5 py-0.5 bg-black/60 rounded border border-amber-500/30 text-amber-400 font-mono text-[10px]">H</span>
+                    <span>ହର୍ଣ୍ଣ ଦିଅନ୍ତୁ 🎺</span>
+                </button>
+
+                <button id="ticket-btn" class="px-3.5 py-1.5 rounded-lg glass-card hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 transition flex items-center space-x-2 active:scale-95 shadow">
+                    <span class="px-1.5 py-0.5 bg-black/60 rounded border border-amber-500/30 text-amber-400 font-mono text-[10px]">T</span>
+                    <span>ଟିକେଟ୍ ପଞ୍ଚ 🎫</span>
+                </button>
+
+                <button id="rain-btn" class="px-3.5 py-1.5 rounded-lg glass-card hover:bg-amber-500/20 border border-amber-500/40 text-amber-200 transition flex items-center space-x-2 active:scale-95 shadow">
+                    <span class="px-1.5 py-0.5 bg-black/60 rounded border border-amber-500/30 text-amber-400 font-mono text-[10px]">R</span>
+                    <span>ବର୍ଷା ପରିବର୍ତ୍ତନ 🌧️</span>
+                </button>
+
+                <button id="folder-guide-btn" class="px-3.5 py-1.5 rounded-lg glass-card hover:bg-amber-500/20 border border-amber-500/40 text-amber-300 transition flex items-center space-x-2 active:scale-95 shadow">
+                    <i class="fa-solid fa-folder-open text-amber-400"></i>
+                    <span>Local Folder Path Info</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Playlist Side Drawer -->
+    <div id="playlist-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 glass-card z-50 transform translate-x-full transition-transform duration-300 p-6 flex flex-col shadow-2xl border-l border-amber-500/30">
+        <div class="flex items-center justify-between pb-4 border-b border-amber-500/20 mb-4">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-bus text-amber-400 text-lg"></i>
+                <h2 class="font-bold text-lg text-amber-300 gold-glow">BUS PLAYLIST</h2>
+            </div>
+            <button id="close-playlist-btn" class="text-amber-200/60 hover:text-amber-100 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-3 bg-amber-500/10 rounded-xl border border-amber-500/20 text-xs text-amber-200/90 mb-4">
+            <strong>Directory Path:</strong> Place songs inside <code>./music/</code> or pick your computer's music folder using the button below.
+        </div>
+
+        <!-- Custom Local Folder Selection -->
+        <button id="pick-folder-btn" class="w-full py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center justify-center space-x-2 mb-4 transition">
+            <i class="fa-solid fa-folder-plus"></i>
+            <span>Pick Local Music Folder</span>
+        </button>
+        <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden">
+        <input type="file" id="file-input" accept="audio/*" multiple class="hidden">
+
+        <!-- Tracklist items container -->
+        <div id="tracklist-container" class="flex-1 overflow-y-auto space-y-2 pr-1">
+            <!-- Populated via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Local Path Setup Guide Modal -->
+    <div id="guide-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="glass-card max-w-xl w-full rounded-2xl p-6 border border-amber-500/30 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-xl text-amber-400 flex items-center gap-2">
+                    <i class="fa-solid fa-folder-tree"></i> LOCAL MUSIC FOLDER SETUP
+                </h3>
+                <button id="close-guide-btn" class="text-amber-200/60 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-amber-200/90 mb-4 leading-relaxed">
+                To run your website locally with your own custom songs and background photo matching <strong class="text-amber-400">Pahili Gadi</strong>, place your files in this exact directory layout:
+            </p>
+
+            <div class="bg-neutral-950 p-4 rounded-xl border border-amber-500/20 font-mono text-xs text-amber-300 mb-4 space-y-1">
+                <div class="text-neutral-500">📁 pahili-gadi-player/</div>
+                <div>├── 📄 <span class="text-emerald-400 font-bold">index.html</span> <span class="text-neutral-500">(This application file)</span></div>
+                <div>├── 🖼️ <span class="text-amber-400 font-bold">background.jpg</span> <span class="text-neutral-500">(Your Odia bus rain image)</span></div>
+                <div>└── 📁 <span class="text-sky-400 font-bold">music/</span> <span class="text-neutral-500">(Your playlist MP3 folder)</span></div>
+                <div class="pl-8">├── 🎵 <span class="text-amber-200">song1.mp3</span></div>
+                <div class="pl-8">├── 🎵 <span class="text-amber-200">song2.mp3</span></div>
+                <div class="pl-8">└── 🎵 <span class="text-amber-200">song3.mp3</span></div>
+            </div>
+
+            <button id="got-it-btn" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl transition">
+                Got It!
+            </button>
+        </div>
+    </div>
+
+    <!-- Ticket Popup Modal -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-amber-100 text-neutral-900 rounded-xl p-6 max-w-sm w-full border-2 border-dashed border-neutral-800 shadow-2xl text-center transform rotate-1 scale-105">
+            <div class="text-xs font-bold tracking-widest text-neutral-600 uppercase mb-1">ଓଡ଼ିଶା ରାଜ୍ୟ ସଡ଼କ ପରିବହନ</div>
+            <div class="text-2xl font-black font-title mb-2 text-red-700">ପହିଲି ଗାଡ଼ି - ଟିକେଟ୍</div>
+            <div class="border-t border-b border-neutral-400 py-3 my-2 text-left text-xs font-mono space-y-1">
+                <div class="flex justify-between"><span>ରୁଟ୍ (ROUTE):</span><strong class="text-black">Bhubaneswar -> Rajnagar</strong></div>
+                <div class="flex justify-between"><span>ଟିକେଟ୍ ନଂ:</span><strong id="ticket-no">PG-88492</strong></div>
+                <div class="flex justify-between"><span>ଭଡ଼ା (FARE):</span><strong class="text-emerald-800">₹ 15.00</strong></div>
+                <div class="flex justify-between"><span>ତାରିଖ:</span><strong id="ticket-date">2026-08-12</strong></div>
+            </div>
+            <p class="text-[11px] text-neutral-600 italic mb-4">"ସୁଖଦ ଯାତ୍ରାର କାମନା କରୁଛୁ।"</p>
+            <button id="close-ticket-btn" class="px-6 py-2 bg-neutral-900 text-amber-200 rounded-lg font-bold text-xs hover:bg-neutral-800 transition">
+                ପଞ୍ଚ ବନ୍ଦ କରନ୍ତୁ (Close)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // HTML5 Audio Engine & State
+        const audio = new Audio();
+        audio.crossOrigin = "anonymous";
+
+        // Initial Playlist Preset (Checks ./music/ local path with fallback streams)
+        let playlist = [
+            {
+                title: "Magha Re Magha Kahijaa Megha",
+                artist: "2000s Odia Memories",
+                src: "./music/Magha Re Magha Kahijaa Megha.mp3",
+                fallback: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=lofi-study-112191.mp3",
+                thumb: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=200&auto=format&fit=crop"
+            },
+            {
+                title: "Prathama Premara Prathama Chithi",
+                artist: "Bhubaneswar Highway Express",
+                src: "./music/Prathama Premara Prathama Chithi.mp3",
+                fallback: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=chill-lofi-song-8444.mp3",
+                thumb: "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?q=80&w=200&auto=format&fit=crop"
+            },
+            {
+                title: "Anamika Nayikase Hela Mora Premika",
+                artist: "Nostalgic Bus Tapes",
+                src: "./music/Anamika Nayikase Hela Mora Premika.mp3",
+                fallback: "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8b1a80f08.mp3?filename=lofi-beat-140894.mp3",
+                thumb: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?q=80&w=200&auto=format&fit=crop"
+            }
+        ];
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let isMuted = false;
+        let isRaining = true;
+
+        // Audio Context for Horn Synthesis and Rain Ambience
+        let audioCtx;
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Web Audio Synthesized Bus Horn (Brass Air Horn)
+        function playBusHorn() {
+            initAudioContext();
+            const now = audioCtx.currentTime;
+            
+            // Dual oscillator tone for bus horn harmonic
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'triangle';
+
+            // Traditional Indian Bus Dual Pitch (F3 / G#3)
+            osc1.frequency.setValueAtTime(174.61, now); 
+            osc2.frequency.setValueAtTime(220.00, now);
+
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.85);
+            osc2.stop(now + 0.85);
+        }
+
+        // Web Audio Synthesized Ticket Punch Sound
+        function playTicketPunchSound() {
+            initAudioContext();
+            const now = audioCtx.currentTime;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.exponentialRampToValueAtTime(120, now + 0.08);
+
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.09);
+        }
+
+        // DOM Elements
+        const trackThumb = document.getElementById('track-thumb');
+        const trackTitle = document.getElementById('track-title');
+        const trackArtist = document.getElementById('track-artist');
+        const playBtn = document.getElementById('play-btn');
+        const playIcon = document.getElementById('play-icon');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationTimeEl = document.getElementById('duration-time');
+        const seekSlider = document.getElementById('seek-slider');
+        const volumeSlider = document.getElementById('volume-slider');
+        const volumeIcon = document.getElementById('volume-icon');
+        const playingIndicator = document.getElementById('playing-indicator');
+
+        const playlistDrawer = document.getElementById('playlist-drawer');
+        const playlistToggleBtn = document.getElementById('playlist-toggle-btn');
+        const closePlaylistBtn = document.getElementById('close-playlist-btn');
+        const tracklistContainer = document.getElementById('tracklist-container');
+        const playlistBadge = document.getElementById('playlist-badge');
+
+        const hornBtn = document.getElementById('horn-btn');
+        const ticketBtn = document.getElementById('ticket-btn');
+        const rainBtn = document.getElementById('rain-btn');
+        const folderGuideBtn = document.getElementById('folder-guide-btn');
+
+        const guideModal = document.getElementById('guide-modal');
+        const closeGuideBtn = document.getElementById('close-guide-btn');
+        const gotItBtn = document.getElementById('got-it-btn');
+
+        const ticketModal = document.getElementById('ticket-modal');
+        const closeTicketBtn = document.getElementById('close-ticket-btn');
+
+        const pickFolderBtn = document.getElementById('pick-folder-btn');
+        const folderInput = document.getElementById('folder-input');
+
+        // Load Track Logic
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            const track = playlist[currentTrackIndex];
+
+            trackTitle.textContent = track.title;
+            trackArtist.textContent = track.artist || "Pahili Gadi Player";
+            if (track.thumb) trackThumb.src = track.thumb;
+
+            audio.src = track.src;
+
+            // Handle local file fallback seamlessly
+            audio.onerror = () => {
+                if (track.fallback && audio.src !== track.fallback) {
+                    console.log("Local song missing, switching to fallback stream...");
+                    audio.src = track.fallback;
+                }
+            };
+
+            audio.load();
+            renderTracklist();
+        }
+
+        function togglePlay() {
+            initAudioContext();
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updatePlayUI();
+                }).catch(err => {
+                    console.log("Playback error, playing fallback stream:", err);
+                    if (playlist[currentTrackIndex].fallback) {
+                        audio.src = playlist[currentTrackIndex].fallback;
+                        audio.play();
+                    }
+                });
+            }
+        }
+
+        function updatePlayUI() {
+            if (isPlaying) {
+                playIcon.className = "fa-solid fa-pause text-base sm:text-lg";
+                playingIndicator.style.opacity = "1";
+            } else {
+                playIcon.className = "fa-solid fa-play ml-0.5 text-base sm:text-lg";
+                playingIndicator.style.opacity = "0";
+            }
+        }
+
+        audio.addEventListener('play', () => { isPlaying = true; updatePlayUI(); });
+        audio.addEventListener('pause', () => { isPlaying = false; updatePlayUI(); });
+        audio.addEventListener('ended', () => { nextTrack(); });
+
+        function prevTrack() {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) audio.play();
+        }
+
+        function nextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) audio.play();
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "00:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            currentTimeEl.textContent = formatTime(audio.currentTime);
+            durationTimeEl.textContent = formatTime(audio.duration);
+            if (audio.duration) {
+                seekSlider.value = (audio.currentTime / audio.duration) * 100;
+            }
+        });
+
+        seekSlider.addEventListener('input', () => {
+            if (audio.duration) {
+                audio.currentTime = (seekSlider.value / 100) * audio.duration;
+            }
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            audio.volume = e.target.value;
+            if (audio.volume === 0) {
+                volumeIcon.className = "fa-solid fa-volume-xmark text-sm";
+            } else {
+                volumeIcon.className = "fa-solid fa-volume-high text-sm";
+            }
+        });
+
+        // Render Playlist Drawer Items
+        function renderTracklist() {
+            tracklistContainer.innerHTML = '';
+            playlistBadge.textContent = playlist.length;
+
+            playlist.forEach((track, idx) => {
+                const isActive = idx === currentTrackIndex;
+                const item = document.createElement('div');
+
+                item.className = `p-3 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+                    isActive 
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300' 
+                    : 'bg-neutral-900/60 border-amber-500/10 text-amber-100/80 hover:bg-neutral-800'
+                }`;
+
+                item.innerHTML = `
+                    <div class="flex items-center space-x-3 truncate">
+                        <i class="fa-solid ${isActive && isPlaying ? 'fa-bus text-amber-400 animate-pulse' : 'fa-music text-neutral-500'}"></i>
+                        <div class="truncate">
+                            <div class="text-xs font-bold truncate">${track.title}</div>
+                            <div class="text-[10px] text-neutral-400 truncate">${track.artist}</div>
+                        </div>
+                    </div>
+                    <i class="fa-solid fa-circle-play text-amber-400/80 hover:scale-110 transition"></i>
+                `;
+
+                item.addEventListener('click', () => {
+                    loadTrack(idx);
+                    audio.play();
+                });
+
+                tracklistContainer.appendChild(item);
+            });
+        }
+
+        // Local Folder Input Setup
+        pickFolderBtn.addEventListener('click', () => folderInput.click());
+        folderInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files).filter(f => f.type.startsWith('audio/') || f.name.endsWith('.mp3'));
+            if (files.length === 0) return;
+
+            playlist = files.map(file => ({
+                title: file.name.replace(/\.[^/.]+$/, ""),
+                artist: "Local Device Folder",
+                src: URL.createObjectURL(file),
+                thumb: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=200&auto=format&fit=crop"
+            }));
+
+            loadTrack(0);
+            audio.play();
+            renderTracklist();
+        });
+
+        // Event Listeners for UI Actions
+        playBtn.addEventListener('click', togglePlay);
+        prevBtn.addEventListener('click', prevTrack);
+        nextBtn.addEventListener('click', nextTrack);
+
+        hornBtn.addEventListener('click', playBusHorn);
+
+        ticketBtn.addEventListener('click', () => {
+            playTicketPunchSound();
+            document.getElementById('ticket-no').textContent = 'PG-' + Math.floor(10000 + Math.random() * 90000);
+            document.getElementById('ticket-date').textContent = new Date().toISOString().split('T')[0];
+            ticketModal.classList.remove('hidden');
+        });
+
+        closeTicketBtn.addEventListener('click', () => ticketModal.classList.add('hidden'));
+
+        rainBtn.addEventListener('click', () => {
+            isRaining = !isRaining;
+            const rainCanvas = document.getElementById('rain-canvas');
+            if (isRaining) {
+                rainCanvas.style.opacity = '1';
+            } else {
+                rainCanvas.style.opacity = '0';
+            }
+        });
+
+        playlistToggleBtn.addEventListener('click', () => playlistDrawer.classList.remove('translate-x-full'));
+        closePlaylistBtn.addEventListener('click', () => playlistDrawer.classList.add('translate-x-full'));
+
+        folderGuideBtn.addEventListener('click', () => guideModal.classList.remove('hidden'));
+        closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+        gotItBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+
+        // Keyboard Shortcuts ([H], [T], [R], Space)
+        window.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'h') {
+                playBusHorn();
+            } else if (key === 't') {
+                ticketBtn.click();
+            } else if (key === 'r') {
+                rainBtn.click();
+            } else if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.code === 'ArrowRight') {
+                nextTrack();
+            } else if (e.code === 'ArrowLeft') {
+                prevTrack();
+            }
+        });
+
+        // HTML5 Canvas Rain Droplets Animation
+        const canvas = document.getElementById('rain-canvas');
+        const ctx = canvas.getContext('2d');
+        let drops = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initRain() {
+            resizeCanvas();
+            drops = [];
+            for (let i = 0; i < 160; i++) {
+                drops.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    length: Math.random() * 20 + 10,
+                    speed: Math.random() * 10 + 12,
+                    opacity: Math.random() * 0.4 + 0.1
+                });
+            }
+        }
+
+        function animateRain() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (isRaining) {
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+                ctx.lineWidth = 1.2;
+                ctx.lineCap = 'round';
+
+                for (let drop of drops) {
+                    ctx.beginPath();
+                    ctx.moveTo(drop.x, drop.y);
+                    ctx.lineTo(drop.x - 3, drop.y + drop.length);
+                    ctx.stroke();
+
+                    drop.y += drop.speed;
+                    drop.x -= 1.5;
+
+                    if (drop.y > canvas.height) {
+                        drop.y = -20;
+                        drop.x = Math.random() * canvas.width;
+                    }
+                }
+            }
+            requestAnimationFrame(animateRain);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Window Load Handler
+        window.onload = function() {
+            initRain();
+            animateRain();
+            loadTrack(0);
+            renderTracklist();
+        };
+    </script>
+</body>
+</html>
